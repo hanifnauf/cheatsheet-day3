@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cheat Sheet UKK IT Security</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">UKK IT Security Management Staff</p>
+        <h1>Cheat Sheet Jawaban Lembar Kerja</h1>
+        <p class="intro">
+          Rangkuman jawaban, query/perintah yang dapat dipakai sebagai bukti kerja,
+          dan alasan kesesuaiannya dengan SOP, IK, kebijakan, serta standar yang ada
+          pada folder UKK.
+        </p>
+      </div>
+      <svg class="triad" viewBox="0 0 220 180" role="img" aria-label="Diagram CIA triad">
+        <path d="M110 15 L205 165 H15 Z" fill="none" stroke="currentColor" stroke-width="8" />
+        <circle cx="110" cy="58" r="28" />
+        <circle cx="70" cy="134" r="28" />
+        <circle cx="150" cy="134" r="28" />
+        <text x="110" y="63" text-anchor="middle">C</text>
+        <text x="70" y="139" text-anchor="middle">I</text>
+        <text x="150" y="139" text-anchor="middle">A</text>
+      </svg>
+    </header>
+
+    <main>
+      <section class="control-panel" aria-label="Filter cheat sheet">
+        <label class="search">
+          <span>Cari jawaban, query, atau SOP</span>
+          <input id="searchInput" type="search" placeholder="contoh: HTTPS, OWASP, REVOKE, aset" />
+        </label>
+        <div class="tabs" role="tablist" aria-label="Filter kelompok pekerjaan">
+          <button class="tab is-active" data-filter="all">Semua</button>
+          <button class="tab" data-filter="kp1">KP 1</button>
+          <button class="tab" data-filter="kp2">KP 2</button>
+          <button class="tab" data-filter="kp3">KP 3</button>
+          <button class="tab" data-filter="kp4">KP 4</button>
+          <button class="tab" data-filter="kp5">KP 5</button>
+        </div>
+      </section>
+
+      <section class="source-strip">
+        <article>
+          <strong>Dokumen kerja</strong>
+          <span>Kelompok Pekerjaan 1 sampai 5</span>
+        </article>
+        <article>
+          <strong>Sumber acuan</strong>
+          <span>SOP Perlindungan Informasi, SOP Internet, SOP Transaksi Elektronik, Kebijakan KI, Standar KI, Dokumen Persyaratan, IK Aset, IK Instalasi, IK Script, SOP Kontrol Akses, IK Penghapusan Akses</span>
+        </article>
+      </section>
+
+      <section class="cards" id="cards">
+        <article class="card" data-group="kp1" data-keywords="cia confidentiality integrity availability user root non root password database">
+          <div class="card-head">
+            <span class="badge">KP 1</span>
+            <h2>Prinsip Keamanan Informasi dan Pengguna Sistem</h2>
+          </div>
+          <h3>Jawaban yang dapat diisi</h3>
+          <ul>
+            <li><strong>Confidentiality:</strong> informasi hanya boleh diakses oleh user berwenang melalui username, password kuat, pembatasan role, dan penyimpanan dokumen sesuai klasifikasi.</li>
+            <li><strong>Integrity:</strong> data dijaga agar tidak berubah tanpa izin melalui hak akses terbatas, log aktivitas, validasi perubahan, dan backup sebelum perubahan penting.</li>
+            <li><strong>Availability:</strong> layanan dan data tetap tersedia melalui backup rutin, update sistem, firewall aktif, dan pemantauan layanan.</li>
+          </ul>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Username</th><th>Role/Hak Akses</th><th>Jenis Akses</th><th>Alasan</th></tr></thead>
+              <tbody>
+                <tr><td>admin01</td><td>Administrator sistem/database</td><td>Root</td><td>Dipakai hanya untuk konfigurasi, instalasi, backup, dan audit.</td></tr>
+                <tr><td>operator01</td><td>Operator aplikasi</td><td>Non-root</td><td>Akses harian dibatasi agar tidak dapat mengubah konfigurasi server.</td></tr>
+                <tr><td>auditor01</td><td>Auditor</td><td>Non-root/read-only</td><td>Hanya memeriksa log dan laporan tanpa mengubah data.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Query/perintah yang dipakai</h3>
+          <pre><code>sudo adduser operator01
+sudo usermod -aG sudo admin01
+sudo passwd operator01
+
+CREATE USER 'operator01'@'localhost' IDENTIFIED BY 'P@ssw0rdUKK!';
+GRANT SELECT, INSERT ON sija.transaksi TO 'operator01'@'localhost';
+SHOW GRANTS FOR 'operator01'@'localhost';</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            SOP Perlindungan Informasi meminta klasifikasi informasi, akses kontrol, dan log aktivitas.
+            SOP Internet dan Kebijakan Keamanan Informasi menekankan password kuat, akun tidak dibagikan,
+            serta pembatasan akses sesuai kebutuhan kerja. Jawaban ini langsung mengikuti prinsip CIA dan
+            least privilege.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp1" data-keywords="https tls ssl transaksi elektronik audit log sertifikat redirect">
+          <div class="card-head">
+            <span class="badge">KP 1</span>
+            <h2>Pengamanan Transaksi Elektronik dan HTTPS</h2>
+          </div>
+          <h3>Jawaban yang dapat diisi</h3>
+          <ul>
+            <li><strong>SSL/TLS Certificate:</strong> sertifikat dipasang untuk mengenkripsi komunikasi dan membuktikan identitas layanan.</li>
+            <li><strong>Port HTTPS 443:</strong> port 443 dibuka pada firewall, sementara port yang tidak diperlukan ditutup.</li>
+            <li><strong>Redirect HTTP ke HTTPS:</strong> akses port 80 diarahkan ke HTTPS agar data tidak lewat kanal plaintext.</li>
+            <li><strong>Pengujian browser:</strong> situs berhasil dibuka dengan HTTPS, sertifikat terbaca, dan tidak ada peringatan koneksi tidak aman.</li>
+          </ul>
+          <h3>Query/perintah yang dipakai</h3>
+          <pre><code>sudo a2enmod ssl rewrite
+sudo ufw allow 443/tcp
+sudo systemctl reload apache2
+curl -I https://localhost
+openssl s_client -connect localhost:443 -servername localhost</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            SOP Transaksi Elektronik meminta penggunaan HTTPS/TLS/VPN bila diperlukan, pemeriksaan
+            sertifikat, evaluasi protokol keamanan, pemantauan log, dan log audit. Karena itu isian ini
+            membuktikan kerahasiaan, integritas, keaslian, dan bukti transaksi.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp1" data-keywords="aset kebijakan cia server proxmox mysql cctv router git kontrak">
+          <div class="card-head">
+            <span class="badge">KP 1</span>
+            <h2>Kebijakan Keamanan Informasi untuk Aset</h2>
+          </div>
+          <h3>Jawaban yang dapat diisi</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aset</th><th>Aspek CIA</th><th>Cara pengamanan</th></tr></thead>
+              <tbody>
+                <tr><td>Server fisik Proxmox</td><td>C, I, A</td><td>Ruang terkunci, akun admin kuat, update, UPS, backup konfigurasi.</td></tr>
+                <tr><td>Proxmox Dashboard</td><td>C, I</td><td>RBAC, HTTPS, password kuat, akses admin terbatas.</td></tr>
+                <tr><td>Sistem Operasi Debian</td><td>I, A</td><td>Patch berkala, firewall, SSH dibatasi, monitoring service.</td></tr>
+                <tr><td>MySQL Server dan tabel transaksi</td><td>C, I, A</td><td>GRANT sesuai role, password terenkripsi, backup, audit log.</td></tr>
+                <tr><td>Laptop pegawai</td><td>C, I</td><td>Antivirus aktif, lock screen, akun pribadi, enkripsi penyimpanan.</td></tr>
+                <tr><td>Dokumen kontrak/struktur organisasi</td><td>C, I</td><td>Klasifikasi rahasia/internal, penyimpanan aman, akses terbatas.</td></tr>
+                <tr><td>Router dan media jaringan</td><td>C, A</td><td>Password admin diganti, firewall, segmentasi, konfigurasi dibackup.</td></tr>
+                <tr><td>Kode program repository Git</td><td>C, I</td><td>Private repository, review perubahan, akses developer terbatas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Query/perintah yang dipakai</h3>
+          <pre><code>sudo systemctl status mariadb apache2 ssh
+sudo ufw status verbose
+mysql -e "SHOW GRANTS FOR 'operator01'@'localhost';"
+git log --oneline -5</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            Kebijakan Keamanan Informasi mewajibkan aset penting dicatat, diklasifikasikan, dievaluasi
+            ancamannya, dan dilindungi dengan akses, perangkat, data, serta jaringan. Tabel ini memetakan
+            setiap aset worksheet ke kontrol yang relevan.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp2" data-keywords="standar owasp iso cobit nist sni 27001 27002">
+          <div class="card-head">
+            <span class="badge">KP 2</span>
+            <h2>Standar Keamanan Informasi</h2>
+          </div>
+          <h3>Jawaban yang dapat diisi</h3>
+          <ul>
+            <li><strong>OWASP TOP 10 2025:</strong> dipakai untuk mengidentifikasi risiko aplikasi web e-commerce seperti login, akses transaksi, dan validasi input.</li>
+            <li><strong>ISO/IEC 27001:</strong> dipakai sebagai dasar SMKI agar kontrol keamanan terdokumentasi dan terukur.</li>
+            <li><strong>COBIT:</strong> dipakai untuk memastikan tata kelola TI mendukung tujuan bisnis dan pengendalian risiko.</li>
+            <li><strong>NIST Cybersecurity Framework:</strong> dipakai untuk alur identify, protect, detect, respond, recover.</li>
+            <li><strong>SNI ISO/IEC 27002:</strong> dipakai sebagai panduan kontrol teknis seperti akses, aset, logging, backup, dan operasional.</li>
+          </ul>
+          <h3>Query yang dipakai</h3>
+          <pre><code>Query dokumen: "Standar Keamanan Informasi ISO 27001 ISO 27002 COBIT"
+Query dokumen: "komponen pokok pengendalian akses pengelolaan aset backup insiden"
+Query dokumen: "OWASP Broken Access Control Cryptographic Failures Injection"</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            Standar Keamanan Informasi pada folder UKK menyebut ISO 27001, ISO 27002, COBIT, BNSP,
+            kebijakan organisasi, CIA, RBAC, analisis risiko, dan mitigasi. Worksheet meminta alasan
+            penggunaan standar pada PT. SIJA Sentosa, sehingga alasan harus menghubungkan standar ke
+            sistem e-commerce, database, user, dan proses bisnis.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp2" data-keywords="penjelasan owasp top 10 2025 broken access control cryptographic failures injection insecure design security misconfiguration vulnerable outdated components authentication software data integrity logging monitoring ssrf e commerce">
+          <div class="card-head">
+            <span class="badge">KP 2</span>
+            <h2>Penjelasan OWASP TOP 10 2025</h2>
+          </div>
+          <h3>Jawaban tabel worksheet</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th>
+                  <th>Kategori Risiko OWASP</th>
+                  <th>Penjelasan Singkat</th>
+                  <th>Contoh Risiko pada Sistem E-Commerce PT. SIJA Sentosa</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1</td>
+                  <td>Broken Access Control</td>
+                  <td>Pengguna dapat mengakses data atau fitur yang seharusnya tidak diperbolehkan karena kontrol akses tidak diterapkan dengan benar.</td>
+                  <td>User biasa dapat membuka halaman admin, melihat transaksi milik user lain melalui ID transaksi yang mudah ditebak, atau mengubah data tanpa otorisasi.</td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>Cryptographic Failures</td>
+                  <td>Kegagalan dalam melindungi data sensitif menggunakan enkripsi yang aman.</td>
+                  <td>Password pelanggan disimpan plaintext, koneksi login tidak memakai HTTPS, atau data transaksi sensitif tidak dienkripsi saat dikirim maupun disimpan.</td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>Injection</td>
+                  <td>Aplikasi menerima input berbahaya yang dapat dijalankan oleh sistem/database.</td>
+                  <td>Form login, pencarian produk, atau parameter transaksi menerima input SQL injection sehingga penyerang dapat membaca, mengubah, atau menghapus data.</td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>Insecure Design</td>
+                  <td>Desain aplikasi tidak mempertimbangkan aspek keamanan sejak awal pengembangan.</td>
+                  <td>Alur checkout tidak memverifikasi kepemilikan keranjang, tidak ada pembatasan percobaan login, dan proses reset password tidak memiliki verifikasi kuat.</td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>Security Misconfiguration</td>
+                  <td>Konfigurasi server, aplikasi, atau layanan tidak aman.</td>
+                  <td>Debug mode aktif, directory listing terbuka, permission <code>/var/www/html</code> terlalu luas, port tidak diperlukan terbuka, atau akun default belum diganti.</td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>Vulnerable and Outdated Components</td>
+                  <td>Menggunakan software/library yang memiliki celah keamanan atau belum diperbarui.</td>
+                  <td>Debian service, web server, database, PHP, framework, atau plugin e-commerce jarang di-update sehingga rentan terhadap eksploitasi CVE.</td>
+                </tr>
+                <tr>
+                  <td>7</td>
+                  <td>Identification and Authentication Failures</td>
+                  <td>Kelemahan pada proses login, autentikasi, dan manajemen sesi pengguna.</td>
+                  <td>Password lemah, tidak ada lockout brute force, session tidak expired, cookie tidak aman, atau akun admin dapat ditebak/dipakai bersama.</td>
+                </tr>
+                <tr>
+                  <td>8</td>
+                  <td>Software and Data Integrity Failures</td>
+                  <td>Integritas software atau data tidak diverifikasi sehingga dapat dimodifikasi pihak tidak sah.</td>
+                  <td>Update aplikasi tidak diverifikasi, file web dapat diganti tanpa review, backup transaksi tidak dicek integritasnya, atau repository menerima perubahan tanpa approval.</td>
+                </tr>
+                <tr>
+                  <td>9</td>
+                  <td>Security Logging and Monitoring Failures</td>
+                  <td>Aktivitas keamanan tidak dicatat atau dipantau dengan baik.</td>
+                  <td>Login gagal, perubahan hak akses, error database, dan percobaan akses admin tidak masuk log sehingga insiden sulit dilacak.</td>
+                </tr>
+                <tr>
+                  <td>10</td>
+                  <td>Server-Side Request Forgery (SSRF)</td>
+                  <td>Server dipaksa mengakses resource internal atau eksternal oleh penyerang.</td>
+                  <td>Fitur upload/import URL atau cek resi dipaksa mengakses alamat internal seperti <code>localhost</code>, metadata server, atau panel admin yang tidak boleh diakses publik.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Query yang dipakai</h3>
+          <pre><code>Query dokumen: "Penjelasan OWASP TOP 10 2025 Broken Access Control"
+Query dokumen: "contoh risiko e-commerce authentication injection logging monitoring"
+Query praktik: "cek permission /var/www/html update Debian password plaintext log login"</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            Tabel ini mengikuti struktur worksheet pada bagian Penjelasan OWASP TOP 10 2025:
+            kategori risiko, penjelasan singkat, dan contoh risiko pada sistem e-commerce PT. SIJA Sentosa.
+            Contohnya dibuat sesuai konteks worksheet, yaitu login, transaksi, database, web server,
+            permission direktori, update service Debian, dan pencatatan log keamanan.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp2" data-keywords="owasp mapping login debian update permission root var www integer password encryption broken access control cryptographic failures injection misconfiguration outdated components idor">
+          <div class="card-head">
+            <span class="badge">KP 2</span>
+            <h2>Pemetaan Kondisi Perusahaan ke OWASP</h2>
+          </div>
+          <h3>Jawaban yang dapat diisi</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kondisi</th><th>Standar OWASP</th><th>Risiko dan dampak</th><th>Rekomendasi jawaban</th><th>Bukti/query</th></tr></thead>
+              <tbody>
+                <tr><td>Login username dan password</td><td>Identification and Authentication Failures</td><td>Akun dapat diambil alih jika password lemah, tidak ada lockout, session tidak aman, atau user masih memakai password default.</td><td>Terapkan password kompleks, ubah password awal, batasi percobaan login, aktifkan session timeout, dan catat login gagal.</td><td><code>lastb</code>, <code>journalctl</code>, uji login benar/salah</td></tr>
+                <tr><td>Service Debian jarang update</td><td>Vulnerable and Outdated Components</td><td>Paket lama dapat memiliki celah CVE sehingga server web/database bisa dieksploitasi.</td><td>Lakukan update repository, upgrade paket keamanan, catat versi layanan, dan jadwalkan patch berkala.</td><td><code>apt list --upgradable</code>, <code>apache2 -v</code>, <code>mysql --version</code></td></tr>
+                <tr><td>Permission root ke /var/www/html</td><td>Broken Access Control dan Security Misconfiguration</td><td>User operasional bisa tergoda memakai root; kesalahan kecil dapat mengubah file web, membuka backdoor, atau merusak konfigurasi.</td><td>Gunakan group aplikasi, owner root, permission group terbatas, dan hindari akses tulis langsung memakai root untuk pekerjaan harian.</td><td><code>namei -l /var/www/html</code>, <code>ls -la</code></td></tr>
+                <tr><td>ID integer mudah ditebak pada tabel transaksi</td><td>Broken Access Control</td><td>Berpotensi IDOR; user dapat menebak <code>/transaksi/102</code> lalu melihat transaksi milik orang lain.</td><td>Validasi kepemilikan data di server, gunakan UUID atau token referensi, dan pastikan query transaksi selalu memfilter berdasarkan user login.</td><td><code>SELECT id,user_id FROM transaksi;</code>, uji akses antar user</td></tr>
+                <tr><td>Password pengguna tidak dienkripsi</td><td>Cryptographic Failures</td><td>Jika database bocor, password plaintext langsung terbaca dan dapat dipakai ulang di layanan lain.</td><td>Simpan password dengan hash kuat seperti bcrypt/Argon2, jangan plaintext, dan reset password lama setelah migrasi.</td><td><code>SELECT username,password FROM pengguna;</code>, cek format hash</td></tr>
+                <tr><td>Input form transaksi tidak divalidasi</td><td>Injection</td><td>Input berbahaya dapat memanipulasi query SQL, membaca data, atau mengubah transaksi.</td><td>Gunakan prepared statement, validasi tipe data, escape output, dan batasi pesan error database.</td><td>Uji input <code>' OR '1'='1</code>, cek kode query</td></tr>
+                <tr><td>Server menampilkan error/debug</td><td>Security Misconfiguration</td><td>Path file, versi framework, atau struktur database dapat bocor kepada penyerang.</td><td>Matikan debug di produksi, atur permission konfigurasi, dan gunakan halaman error umum.</td><td><code>curl -I</code>, cek konfigurasi web/app</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Penjelasan risiko OWASP</h3>
+          <ul>
+            <li><strong>Broken Access Control</strong> cocok untuk kasus permission root dan ID transaksi karena inti masalahnya adalah user bisa mencapai resource yang tidak sesuai haknya.</li>
+            <li><strong>Cryptographic Failures</strong> cocok untuk password plaintext karena data sensitif tidak dilindungi dengan mekanisme kriptografi yang benar.</li>
+            <li><strong>Vulnerable and Outdated Components</strong> cocok untuk service Debian jarang update karena risiko berasal dari komponen yang versinya tertinggal.</li>
+            <li><strong>Identification and Authentication Failures</strong> cocok untuk login karena worksheet menilai keamanan identitas, password, session, dan pembuktian akses pengguna.</li>
+            <li><strong>Injection</strong> perlu disebut bila aplikasi e-commerce menerima input transaksi, pencarian, login, atau parameter URL tanpa validasi dan prepared statement.</li>
+          </ul>
+          <h3>Query/perintah yang dipakai</h3>
+          <pre><code>sudo apt update && sudo apt list --upgradable
+namei -l /var/www/html
+SELECT id, user_id, total FROM transaksi LIMIT 5;
+SELECT username, password FROM pengguna LIMIT 3;</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            Dokumen Persyaratan Keamanan Informasi meminta update sistem, password kuat, pembatasan
+            hak akses, audit log, dan kontrol akses. Pemetaan ini menjawab risiko nyata pada worksheet
+            sekaligus memberi tindakan teknis yang bisa diuji.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp3" data-keywords="keamanan fisik aset inventaris label kabel suhu ruang server access list">
+          <div class="card-head">
+            <span class="badge">KP 3</span>
+            <h2>Manajemen Aset dan Keamanan Fisik</h2>
+          </div>
+          <h3>Jawaban checklist keamanan fisik</h3>
+          <ol>
+            <li>Memastikan ruang server hanya dapat diakses petugas berwenang.</li>
+            <li>Memeriksa pintu, kunci, dan daftar akses ruang server.</li>
+            <li>Memastikan server/rack diberi label inventaris.</li>
+            <li>Merapikan kabel power dan jaringan agar tidak mudah tercabut.</li>
+            <li>Memeriksa suhu ruangan dan ventilasi/AC.</li>
+            <li>Memastikan UPS atau sumber daya cadangan tersedia.</li>
+            <li>Memeriksa CCTV atau bukti pemantauan area.</li>
+            <li>Memastikan perangkat eksternal tidak dipasang tanpa izin.</li>
+            <li>Memeriksa kondisi fisik router, switch, access point, dan laptop.</li>
+            <li>Mendokumentasikan temuan dan rekomendasi perbaikan.</li>
+          </ol>
+          <h3>Checklist pencatatan aset</h3>
+          <ol>
+            <li>Mengidentifikasi seluruh perangkat keras: server Proxmox, router, switch, access point, CCTV, laptop, media penyimpanan, dan UPS.</li>
+            <li>Mengidentifikasi perangkat lunak dan layanan: Debian, Apache/Nginx, MariaDB/MySQL, phpMyAdmin, OpenSSH, UFW, aplikasi e-commerce, dan repository Git.</li>
+            <li>Mengidentifikasi data/informasi: tabel transaksi, data inventaris, dokumentasi instalasi, kontrak, struktur organisasi, dan rekap pembelian.</li>
+            <li>Mencatat nama aset dengan format konsisten agar mudah dicari pada katalog inventaris.</li>
+            <li>Mencatat jenis/fungsi aset, misalnya host virtualisasi, database server, gateway jaringan, perangkat monitoring, atau dokumen rahasia.</li>
+            <li>Mencatat merk/tipe, nomor seri, alamat IP/hostname, lokasi fisik, dan penanggung jawab aset.</li>
+            <li>Memberi label inventaris unik seperti <code>AST-SRV-001</code>, <code>AST-NET-001</code>, dan <code>AST-DOC-001</code>.</li>
+            <li>Menentukan kondisi aset: baik, aktif, perlu perbaikan, rusak, diarsipkan, atau perlu dihapus.</li>
+            <li>Mengelompokkan aset berdasarkan kategori hardware, software, data, media penyimpanan, dan fasilitas pendukung.</li>
+            <li>Menyiapkan tindak lanjut untuk aset bermasalah: pelabelan ulang, perapian kabel, backup, sanitasi media, atau pembatasan akses.</li>
+          </ol>
+          <h3>Jawaban temuan masalah</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Temuan</th><th>Dampak/Risiko</th><th>Rekomendasi</th><th>Tindak lanjut</th></tr></thead>
+              <tbody>
+                <tr><td>Kabel tidak rapi</td><td>Kabel tercabut, gangguan jaringan, risiko tersandung.</td><td>Gunakan cable ties, tray, dan label kabel.</td><td>Kabel dirapikan dan difoto sebagai bukti.</td></tr>
+                <tr><td>Server belum diberi label</td><td>Sulit identifikasi aset saat audit/perawatan.</td><td>Pasang label inventaris unik.</td><td>Label ditempel dan dicatat di inventaris.</td></tr>
+                <tr><td>Suhu ruang panas</td><td>Overheat, downtime, umur perangkat berkurang.</td><td>Aktifkan AC/ventilasi dan monitor suhu.</td><td>Suhu dicatat berkala.</td></tr>
+                <tr><td>Tidak ada daftar akses ruang server</td><td>Orang tidak berwenang dapat masuk.</td><td>Buat daftar user berwenang dan log kunjungan.</td><td>Daftar akses disahkan administrator.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Query/perintah yang dipakai</h3>
+          <pre><code>hostnamectl
+ip address
+lsblk
+dpkg -l | head
+sudo dmidecode -s system-serial-number
+sudo lshw -short
+ip route
+systemctl list-units --type=service --state=running</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            IK Pencatatan Aset meminta identifikasi hardware, software, data, media penyimpanan, fasilitas,
+            nomor aset, pemilik, lokasi, status, dan katalog aset. Standar Keamanan Informasi juga memasukkan
+            keamanan fisik sebagai komponen pokok, sehingga checklist dan temuan di atas tepat untuk worksheet.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp3" data-keywords="form inventaris aset perangkat merk seri lokasi kondisi label">
+          <div class="card-head">
+            <span class="badge">KP 3</span>
+            <h2>Contoh Formulir Inventaris Aset</h2>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama Perangkat</th><th>Jenis/Fungsi</th><th>Merk/Tipe</th><th>Lokasi</th><th>Kondisi</th><th>Label</th></tr></thead>
+              <tbody>
+                <tr><td>Server Proxmox</td><td>Host virtualisasi</td><td>Isi sesuai perangkat</td><td>Ruang server</td><td>Baik</td><td>AST-SRV-001</td></tr>
+                <tr><td>VM Debian</td><td>Server OS aplikasi</td><td>Debian</td><td>Proxmox</td><td>Aktif</td><td>AST-VM-001</td></tr>
+                <tr><td>MySQL/MariaDB Server</td><td>Database transaksi</td><td>MariaDB</td><td>VM Debian</td><td>Aktif</td><td>AST-SW-DB-001</td></tr>
+                <tr><td>Router kantor</td><td>Gateway jaringan</td><td>Isi sesuai perangkat</td><td>Ruang jaringan</td><td>Baik</td><td>AST-NET-001</td></tr>
+                <tr><td>Laptop admin</td><td>Administrasi server</td><td>Isi sesuai perangkat</td><td>Meja admin</td><td>Baik</td><td>AST-PC-001</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Query yang dipakai</h3>
+          <pre><code>Query dokumen: "Form Inventaris Aset nomor aset nama aset jenis pemilik lokasi status"
+Query dokumen: "seluruh aset pada skenario tercatat informasi aset lengkap"</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            Kolom inventaris mengikuti IK Pencatatan Aset: nomor/nama aset, jenis, penanggung jawab,
+            lokasi, status, dan keterangan. Contoh perangkat diambil dari aset yang muncul pada worksheet
+            kelompok pekerjaan 1 dan 3.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp4" data-keywords="instalasi piranti lunak apache nginx mariadb mysql phpmyadmin openssh ufw firewall">
+          <div class="card-head">
+            <span class="badge">KP 4</span>
+            <h2>Dukungan Pengguna dan Instalasi Piranti Lunak</h2>
+          </div>
+          <h3>Jawaban pemeriksaan awal</h3>
+          <ul>
+            <li>Server virtual siap digunakan: sudah booting dan dapat diakses terminal.</li>
+            <li>Linux berjalan normal: service inti aktif dan tidak ada error kritis.</li>
+            <li>Koneksi jaringan aktif: IP tersedia dan dapat ping gateway/repository.</li>
+            <li>Hak administrator tersedia: akun admin dapat menjalankan sudo.</li>
+            <li>Repository paket dapat diakses: `apt update` berhasil.</li>
+          </ul>
+          <h3>Perintah instalasi</h3>
+          <pre><code>sudo apt update
+sudo apt install apache2 mariadb-server phpmyadmin openssh-server ufw
+sudo systemctl enable --now apache2 mariadb ssh
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable</code></pre>
+          <h3>Detail isian daftar perangkat lunak</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Perangkat lunak</th><th>Fungsi</th><th>Status instalasi</th><th>Bukti yang ditulis</th></tr></thead>
+              <tbody>
+                <tr><td>Apache2/Nginx</td><td>Web server aplikasi e-commerce</td><td>Berhasil jika service aktif dan halaman default tampil.</td><td><code>systemctl status apache2</code>, screenshot browser.</td></tr>
+                <tr><td>MariaDB/MySQL</td><td>Database transaksi dan pengguna</td><td>Berhasil jika service running dan login admin berhasil.</td><td><code>mysql -u root -p</code>, <code>SHOW DATABASES;</code></td></tr>
+                <tr><td>phpMyAdmin</td><td>Administrasi database via web</td><td>Berhasil jika halaman login tampil dan akun admin dapat masuk.</td><td>Screenshot login dan daftar database.</td></tr>
+                <tr><td>OpenSSH Server</td><td>Remote access administrator</td><td>Berhasil jika port 22 aktif dan login SSH diuji.</td><td><code>ssh admin01@SERVER_IP</code></td></tr>
+                <tr><td>UFW Firewall</td><td>Membatasi port layanan</td><td>Berhasil jika status aktif dan hanya port 22, 80, 443 terbuka.</td><td><code>sudo ufw status verbose</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Konfigurasi dasar yang dilaporkan</h3>
+          <ul>
+            <li><strong>Web server:</strong> service aktif, halaman default tampil, dan file web berada di direktori yang permission-nya terkendali.</li>
+            <li><strong>Database:</strong> service aktif, database praktik dibuat, user database memakai password kuat, dan privilege dibatasi.</li>
+            <li><strong>Firewall:</strong> UFW aktif, hanya port layanan asesmen yang dibuka, dan hasil status dilampirkan.</li>
+            <li><strong>Remote access:</strong> SSH aktif untuk admin, login user tidak berwenang ditolak, dan akses root langsung sebaiknya dibatasi.</li>
+          </ul>
+          <h3>Pengujian layanan</h3>
+          <pre><code>systemctl status apache2 mariadb ssh ufw
+curl -I http://localhost
+mysql -u root -p -e "SHOW DATABASES;"
+ssh admin01@SERVER_IP
+sudo ufw status verbose</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            IK Instalasi Piranti Lunak meminta persiapan, instalasi OS/aplikasi, pengujian, update/perawatan,
+            integrasi keamanan, dan laporan. Kebijakan Dukungan Keamanan Bagi Pengguna juga mensyaratkan
+            seluruh konfigurasi, bantuan, dan bukti dukungan terdokumentasi.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp4" data-keywords="akun pengguna password aman dukungan keamanan hak akses database file mencurigakan">
+          <div class="card-head">
+            <span class="badge">KP 4</span>
+            <h2>Pengelolaan Akun dan Dukungan Keamanan</h2>
+          </div>
+          <h3>Jawaban yang dapat diisi</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Nama Pengguna</th><th>Hak Akses</th><th>Password Aman</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                <tr><td>admin01</td><td>Administrator server dan database</td><td>Minimal 12 karakter kompleks</td><td>Akun admin; login dan sudo diuji.</td></tr>
+                <tr><td>operator01</td><td>Akses aplikasi dan input transaksi</td><td>Minimal 12 karakter kompleks</td><td>Akun aplikasi; tidak punya akses konfigurasi.</td></tr>
+                <tr><td>dbadmin01</td><td>Administrasi database</td><td>Minimal 12 karakter kompleks</td><td>Hak database sesuai kebutuhan.</td></tr>
+                <tr><td>auditor01</td><td>Read-only log/laporan</td><td>Minimal 12 karakter kompleks</td><td>Hak akses read-only diterapkan.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Dukungan keamanan yang diberikan</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Aktivitas</th><th>Status yang diisi</th><th>Keterangan yang cocok</th><th>Bukti</th></tr></thead>
+              <tbody>
+                <tr><td>Pemeriksaan hak akses pengguna</td><td>Sudah dilakukan, sesuai SOP</td><td>Role admin, operator, auditor, dan guest sudah sesuai kebutuhan tugas.</td><td><code>groups</code>, <code>id</code>, uji login.</td></tr>
+                <tr><td>Pemeriksaan akses database</td><td>Berhasil, hak akses sesuai</td><td>User operator hanya SELECT/INSERT; auditor hanya SELECT; admin full untuk administrasi.</td><td><code>SHOW GRANTS</code> dan uji query.</td></tr>
+                <tr><td>Pemeriksaan file mencurigakan</td><td>Aman atau perlu tindak lanjut</td><td>File baru di web root diperiksa berdasarkan waktu perubahan, owner, dan permission.</td><td><code>find /var/www/html -type f -mtime -2 -ls</code></td></tr>
+                <tr><td>Pemeriksaan layanan</td><td>Selesai</td><td>Apache, MariaDB, SSH, dan firewall berjalan tanpa error kritis.</td><td><code>systemctl status</code>, <code>journalctl -p warning</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Query/perintah yang dipakai</h3>
+          <pre><code>getent passwd admin01 operator01 dbadmin01 auditor01
+sudo groups operator01
+mysql -e "SHOW GRANTS FOR 'auditor01'@'localhost';"
+sudo find /var/www/html -type f -mtime -2 -ls
+sudo journalctl -p warning --since today</code></pre>
+          <h3>Mengapa cocok</h3>
+          <p>
+            Worksheet meminta pemeriksaan hak akses, akses database, dan file mencurigakan. Kebijakan dukungan
+            keamanan meminta dukungan dicatat dalam laporan, konfigurasi terdokumentasi, dan pengguna dibantu
+            agar memakai sistem secara aman.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp5" data-keywords="script keamanan audit bash user login log firewall">
+          <div class="card-head">
+            <span class="badge">KP 5</span>
+            <h2>Script Keamanan Informasi</h2>
+          </div>
+          <h3>Jawaban dokumentasi script</h3>
+          <ul>
+            <li><strong>Nama script:</strong> security_audit.sh</li>
+            <li><strong>Lokasi penyimpanan:</strong> /opt/security/security_audit.sh</li>
+            <li><strong>Fungsi:</strong> menampilkan user aktif, riwayat login, status firewall, dan membuat log keamanan.</li>
+            <li><strong>Bahasa script:</strong> Bash</li>
+          </ul>
+          <h3>Script/query yang dipakai</h3>
+          <pre><code>#!/bin/bash
+LOG="/var/log/security_audit_$(date +%F).log"
+{
+  echo "=== User aktif ==="
+  who
+  echo "=== Login terakhir ==="
+  last -n 5
+  echo "=== Status firewall ==="
+  sudo ufw status verbose
+  echo "=== User lokal ==="
+  getent passwd | cut -d: -f1
+} | tee "$LOG"</code></pre>
+          <h3>Pengujian</h3>
+          <pre><code>sudo mkdir -p /opt/security
+sudo chmod +x /opt/security/security_audit.sh
+sudo /opt/security/security_audit.sh
+echo $?
+ls -l /var/log/security_audit_*.log
+sudo tail -n 20 /var/log/security_audit_$(date +%F).log</code></pre>
+          <h3>Rincian hasil pengujian script</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Pengujian</th><th>Hasil yang diisi</th><th>Alasan/evidence</th></tr></thead>
+              <tbody>
+                <tr><td>Menampilkan pengguna aktif</td><td>Berhasil</td><td>Output <code>who</code> menampilkan user yang sedang login, misalnya admin/operator.</td></tr>
+                <tr><td>Menampilkan riwayat login</td><td>Berhasil</td><td>Output <code>last -n 5</code> menampilkan lima riwayat login terakhir.</td></tr>
+                <tr><td>Membuat file log keamanan</td><td>Berhasil</td><td>File <code>/var/log/security_audit_TANGGAL.log</code> terbentuk dan berisi hasil pemeriksaan.</td></tr>
+                <tr><td>Script berjalan tanpa error</td><td>Berhasil, exit status = 0</td><td>Perintah <code>echo $?</code> setelah script menghasilkan nilai <code>0</code>.</td></tr>
+                <tr><td>Pemeliharaan/peremajaan</td><td>Dilakukan</td><td>Catat perubahan versi, misalnya menambah pemeriksaan firewall dan daftar user lokal.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Mengapa cocok</h3>
+          <p>
+            IK Pengelolaan Script Keamanan Informasi meminta analisis kebutuhan, dokumentasi, penulisan script,
+            pengujian tanpa error, output pemeriksaan, log hasil, dan pemeliharaan. Script ini memenuhi fungsi
+            yang diminta worksheet: user aktif, riwayat login, file log, dan exit status 0.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp5" data-keywords="kontrol akses user group permission grant revoke select insert chmod chown">
+          <div class="card-head">
+            <span class="badge">KP 5</span>
+            <h2>Penerapan Kontrol Akses</h2>
+          </div>
+          <h3>Jawaban data pengguna</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Role/Divisi</th><th>Hak Akses</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>admin01</td><td>Administrator</td><td>Full access terbatas untuk administrasi</td><td>Aktif</td></tr>
+                <tr><td>operator01</td><td>Operasional</td><td>Read/write folder operasional, SELECT/INSERT database</td><td>Aktif</td></tr>
+                <tr><td>auditor01</td><td>Audit</td><td>Read-only log dan laporan</td><td>Aktif</td></tr>
+                <tr><td>guest01</td><td>Tamu</td><td>Read-only terbatas</td><td>Aktif sementara</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Perintah/metode</h3>
+          <pre><code>sudo groupadd webops
+sudo adduser operator01
+sudo usermod -aG webops operator01
+sudo chown -R root:webops /var/www/html
+sudo chmod -R 2770 /var/www/html
+
+CREATE USER 'auditor01'@'localhost' IDENTIFIED BY 'Audit@UKK2026!';
+GRANT SELECT ON sija.* TO 'auditor01'@'localhost';
+SHOW GRANTS FOR 'auditor01'@'localhost';</code></pre>
+          <h3>Verifikasi hak akses</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Pemeriksaan</th><th>Hasil yang diisi</th><th>Cara membuktikan</th></tr></thead>
+              <tbody>
+                <tr><td>User dapat login sesuai hak akses</td><td>User berhasil login menggunakan akun masing-masing.</td><td>Login sebagai admin/operator/auditor dan dokumentasikan hasilnya.</td></tr>
+                <tr><td>User tidak dapat mengakses resource terlarang</td><td>Akses ditolak pada folder administrator.</td><td>Uji <code>cd</code>, <code>touch</code>, atau akses URL admin memakai user non-admin.</td></tr>
+                <tr><td>Permission folder sesuai</td><td>Folder hanya dapat diakses group tertentu.</td><td>Cek <code>ls -ld /var/www/html</code> dan <code>groups operator01</code>.</td></tr>
+                <tr><td>Hak akses database sesuai</td><td>User hanya dapat menjalankan privilege yang diberikan.</td><td>Uji <code>SELECT</code> berhasil dan <code>DROP/DELETE</code> ditolak untuk auditor.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Mengapa cocok</h3>
+          <p>
+            SOP Penerapan Kontrol Akses meminta identifikasi sistem, jenis pengguna, kewenangan, logging,
+            kebijakan password, daftar akun, privileged account, dan verifikasi hak akses. Jawaban ini
+            memperlihatkan RBAC di sistem operasi dan database.
+          </p>
+        </article>
+
+        <article class="card" data-group="kp5" data-keywords="penghapusan hak akses disable lock revoke drop user resign shared password">
+          <div class="card-head">
+            <span class="badge">KP 5</span>
+            <h2>Penghapusan Hak Akses</h2>
+          </div>
+          <h3>Jawaban data akun dihapus/nonaktif</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Alasan</th><th>Tindakan</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td>exstaff01</td><td>Pegawai resign</td><td>Akun dikunci, dikeluarkan dari group, akses database dicabut</td><td>Berhasil dinonaktifkan</td></tr>
+                <tr><td>intern01</td><td>Kontrak selesai</td><td>User dihapus dari group dan password shared diganti</td><td>Hak akses dihapus</td></tr>
+                <tr><td>guest01</td><td>Akun tidak digunakan</td><td>Akun dinonaktifkan sementara</td><td>Login ditolak</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Query/perintah yang dipakai</h3>
+          <pre><code>sudo usermod -L exstaff01
+sudo gpasswd -d exstaff01 webops
+sudo passwd -S exstaff01
+
+REVOKE ALL PRIVILEGES, GRANT OPTION FROM 'exstaff01'@'localhost';
+DROP USER 'exstaff01'@'localhost';
+FLUSH PRIVILEGES;
+SELECT user, host FROM mysql.user;</code></pre>
+          <h3>Langkah verifikasi penghapusan</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Langkah kerja</th><th>Hasil yang diisi</th><th>Bukti/verifikasi</th></tr></thead>
+              <tbody>
+                <tr><td>Menonaktifkan akun pengguna</td><td>Akun berhasil dinonaktifkan dan status berubah locked.</td><td><code>passwd -S exstaff01</code> atau uji login gagal.</td></tr>
+                <tr><td>Menghapus user dari group</td><td>User sudah tidak terdaftar pada group.</td><td><code>groups exstaff01</code> atau <code>getent group webops</code>.</td></tr>
+                <tr><td>Menghapus hak akses database</td><td>Perintah REVOKE berhasil dijalankan.</td><td><code>SHOW GRANTS</code> gagal atau tidak ada grant aktif.</td></tr>
+                <tr><td>Mengganti password akun bersama</td><td>Password lama tidak dapat dipakai, password baru hanya diberikan ke personel berwenang.</td><td>Form distribusi password dan uji login dengan password baru.</td></tr>
+                <tr><td>Verifikasi akun tidak dapat login</td><td>Login gagal/access denied.</td><td>Screenshot/terminal hasil login ditolak.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3>Mengapa cocok</h3>
+          <p>
+            IK Aktivitas Penghapusan Hak Akses meminta identifikasi hak akses lama, perubahan status personel,
+            penerapan perubahan, identifikasi akun bersama, penggantian password sesuai standar, distribusi
+            hanya kepada tim berwenang, dan dokumentasi sebelum-sesudah.
+          </p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Gunakan cheat sheet ini sebagai panduan pengisian dan penjelasan kepada asesor.
+        Sesuaikan username, IP, nomor seri, merk perangkat, dan hasil pengujian dengan kondisi praktik sebenarnya.
+      </p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
